@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SolarCast AI — Rooftop Solar Forecasting</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, Arial, sans-serif; background: #fff7e6; color: #1f2937; }
+  header { background: linear-gradient(120deg, #f59e0b, #f97316 55%, #0ea5e9); color: #fff; padding: 28px 20px 22px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between; }
+  h1 { font-size: 34px; letter-spacing: .3px; }
+  .sub { opacity: .95; margin-top: 6px; max-width: 640px; line-height: 1.45; }
+  .badge { display: inline-block; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.6);
+           padding: 3px 10px; border-radius: 999px; font-size: 12.5px; margin-top: 10px; font-weight: 600; }
+  .langbox { background: rgba(255,255,255,.16); border-radius: 12px; padding: 10px 12px; }
+  .langbox label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px; }
+  select { font-size: 15px; padding: 7px 10px; border-radius: 8px; border: none; cursor: pointer; }
+  main { padding: 22px 0 34px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 2px 10px rgba(180,120,20,.14);
+          border-top: 4px solid #f59e0b; }
+  .card:nth-child(2) { border-top-color: #0ea5e9; } .card:nth-child(3) { border-top-color: #10b981; }
+  .card:nth-child(4) { border-top-color: #f97316; } .card:nth-child(5) { border-top-color: #8b5cf6; }
+  .card .v { font-size: 27px; font-weight: 800; }
+  .card .k { font-size: 13px; color: #6b7280; margin-top: 3px; line-height: 1.35; }
+  .panel { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 2px 10px rgba(180,120,20,.14); margin-bottom: 18px; }
+  .panel h2 { font-size: 19px; margin-bottom: 6px; color: #92400e; }
+  .panel p.note { font-size: 13.5px; color: #6b7280; margin-bottom: 10px; line-height: 1.5; }
+  canvas { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; margin-top: 8px; }
+  .sw { display: inline-block; width: 22px; height: 4px; border-radius: 2px; vertical-align: middle; margin-inline-end: 6px; }
+  ul.tips { list-style: none; } ul.tips li { padding: 9px 12px; background: #fffbeb; border-inline-start: 4px solid #f59e0b;
+          border-radius: 8px; margin-bottom: 8px; line-height: 1.5; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 9px; text-align: end; border-bottom: 1px solid #fde68a; }
+  th:first-child, td:first-child { text-align: start; }
+  th { color: #92400e; }
+  footer { text-align: center; color: #6b7280; font-size: 13px; padding: 8px 16px 30px; line-height: 1.6; }
+  [dir="rtl"] body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>☀️ SolarCast AI</h1>
+      <p class="sub" data-i18n="subtitle"></p>
+      <span class="badge" data-i18n="synthetic"></span>
+    </div>
+    <div class="langbox">
+      <label for="lang" data-i18n="language"></label>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="ur">اردو</option>
+        <option value="ar">العربية</option>
+        <option value="zh">中文</option>
+      </select>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="cards" id="cards"></section>
+  <section class="panel">
+    <h2 data-i18n="chartTitle"></h2>
+    <p class="note" data-i18n="chartNote"></p>
+    <canvas id="chart" width="1000" height="420"></canvas>
+    <div class="legend">
+      <span><span class="sw" style="background:#f59e0b"></span><span data-i18n="legendForecast"></span></span>
+      <span><span class="sw" style="background:#0ea5e9"></span><span data-i18n="legendClear"></span></span>
+      <span><span class="sw" style="background:#fcd34d"></span><span data-i18n="legendBand"></span></span>
+    </div>
+  </section>
+  <section class="panel">
+    <h2 data-i18n="adviceTitle"></h2>
+    <ul class="tips" id="tips"></ul>
+  </section>
+  <section class="panel">
+    <h2 data-i18n="tableTitle"></h2>
+    <div style="overflow-x:auto"><table id="hourly"></table></div>
+  </section>
+</main>
+<footer>
+  <span data-i18n="footer"></span><br>
+  <a href="https://github.com/AhmadFarazKha/solarcast-ai">github.com/AhmadFarazKha/solarcast-ai</a>
+</footer>
+<script>
+const DATA = __DATA__;
+const I18N = {
+en: { dir:"ltr",
+  subtitle:"Machine-learning solar-generation forecasting with uncertainty bands for rooftop solar homes in Pakistan — know tomorrow's sunshine before you plan the washing, the pump and the battery.",
+  synthetic:"SYNTHETIC seeded demo data — no real household data",
+  language:"Language",
+  kpiEnergy:"Forecast generation tomorrow", kpiPeak:"Peak power", kpiWindow:"Best heavy-load window",
+  kpiMae:"Test MAE (held-out future)", kpiCoverage:"80% band coverage (daytime test)",
+  chartTitle:"Tomorrow, hour by hour", chartNote:"Orange: forecast. Blue dashed: clear-sky ceiling if no clouds. Pale band: 80% prediction interval calibrated on held-out data — the honest range, not a single guess.",
+  legendForecast:"Forecast", legendClear:"Clear-sky ceiling", legendBand:"80% prediction band",
+  adviceTitle:"What to do tomorrow",
+  tipEnergy:(kwh,kw,t)=>`Expected generation: ${kwh} kWh, peaking at ${kw} kW around ${t}.`,
+  tipWindow:(w,kw)=>`Run heavy loads (washing machine, water pump, iron, AC, geyser) between ${w} — about ${kw} kW average solar in that window.`,
+  tipGrid:(i,e,s)=>`Estimated grid import ${i} kWh, export ${e} kWh, solar self-consumed ${s} kWh (10 kWh battery simulation).`,
+  tipBattery:(soc)=>`Battery ends the day at ${soc}% — keep evening loads light to stretch backup into the night.`,
+  tableTitle:"Hourly forecast table",
+  colHour:"Hour", colForecast:"Forecast (kW)", colBand:"80% band (kW)", colClear:"Clear-sky (kW)", colCloud:"Cloud forecast",
+  footer:"Built by Ahmad Faraz Khan, Islamabad · Pure Python stdlib models (ridge + gradient boosting from scratch) · Metrics measured on a held-out future time slice." },
+ur: { dir:"rtl",
+  subtitle:"پاکستان کے گھروں کی چھتوں پر لگے سولر کے لیے مشین لرننگ پیش گوئی، غیر یقینی حد کے ساتھ — کل کی دھوپ پہلے سے جان لیں، پھر کپڑے دھونے، موٹر اور بیٹری کا منصوبہ بنائیں۔",
+  synthetic:"مصنوعی (synthetic) ڈیمو ڈیٹا — کسی اصل گھر کا ڈیٹا نہیں",
+  language:"زبان",
+  kpiEnergy:"کل کی متوقع پیداوار", kpiPeak:"زیادہ سے زیادہ طاقت", kpiWindow:"بھاری لوڈ کے لیے بہترین وقت",
+  kpiMae:"ٹیسٹ MAE (مستقبل کے محفوظ ڈیٹا پر)", kpiCoverage:"80٪ حد کی کوریج (دن کے اوقات)",
+  chartTitle:"کل، گھنٹہ بہ گھنٹہ", chartNote:"نارنجی: پیش گوئی۔ نیلی لکیر: صاف آسمان کی حد اگر بادل نہ ہوں۔ ہلکا بینڈ: 80٪ پیش گوئی کی حد — ایک اندازہ نہیں، ایماندار حد۔",
+  legendForecast:"پیش گوئی", legendClear:"صاف آسمان کی حد", legendBand:"80٪ پیش گوئی حد",
+  adviceTitle:"کل کیا کریں",
+  tipEnergy:(kwh,kw,t)=>`متوقع پیداوار: ${kwh} kWh، زیادہ سے زیادہ ${kw} kW تقریباً ${t} پر۔`,
+  tipWindow:(w,kw)=>`بھاری لوڈ (واشنگ مشین، واٹر پمپ، استری، AC، گیزر) ${w} کے درمیان چلائیں — اس وقت اوسطاً تقریباً ${kw} kW سولر ملے گا۔`,
+  tipGrid:(i,e,s)=>`اندازاً گرڈ سے درآمد ${i} kWh، برآمد ${e} kWh، خود استعمال شدہ سولر ${s} kWh (10 kWh بیٹری سیمولیشن)۔`,
+  tipBattery:(soc)=>`دن کے آخر میں بیٹری ${soc}٪ رہے گی — شام کا لوڈ ہلکا رکھیں تاکہ بیک اپ رات تک چلے۔`,
+  tableTitle:"گھنٹہ وار پیش گوئی جدول",
+  colHour:"گھنٹہ", colForecast:"پیش گوئی (kW)", colBand:"80٪ حد (kW)", colClear:"صاف آسمان (kW)", colCloud:"بادل کی پیش گوئی",
+  footer:"احمد فراز خان، اسلام آباد · خالص Python stdlib ماڈل (ridge + gradient boosting از ابتدا) · پیمائش مستقبل کے محفوظ ڈیٹا پر۔" },
+ar: { dir:"rtl",
+  subtitle:"تنبؤ بتوليد الطاقة الشمسية بالتعلم الآلي مع نطاقات عدم اليقين لمنازل باكستان ذات الألواح على الأسطح — اعرف شمس الغد قبل التخطيط للغسيل والمضخة والبطارية.",
+  synthetic:"بيانات تجريبية اصطناعية — ليست بيانات منزل حقيقي",
+  language:"اللغة",
+  kpiEnergy:"التوليد المتوقع غدًا", kpiPeak:"أقصى قدرة", kpiWindow:"أفضل وقت للأحمال الثقيلة",
+  kpiMae:"MAE في الاختبار (مستقبل محجوز)", kpiCoverage:"تغطية نطاق 80٪ (نهارًا)",
+  chartTitle:"غدًا، ساعة بساعة", chartNote:"البرتقالي: التنبؤ. الأزرق المتقطع: حد السماء الصافية بلا غيوم. النطاق الفاتح: فاصل تنبؤ 80٪ — مدى صادق وليس تخمينًا واحدًا.",
+  legendForecast:"التنبؤ", legendClear:"حد السماء الصافية", legendBand:"نطاق تنبؤ 80٪",
+  adviceTitle:"ماذا تفعل غدًا",
+  tipEnergy:(kwh,kw,t)=>`التوليد المتوقع: ${kwh} kWh، والذروة ${kw} kW حوالي ${t}.`,
+  tipWindow:(w,kw)=>`شغّل الأحمال الثقيلة (الغسالة، مضخة الماء، المكواة، المكيف، السخان) بين ${w} — بمتوسط شمسي يقارب ${kw} kW.`,
+  tipGrid:(i,e,s)=>`الاستيراد التقديري من الشبكة ${i} kWh، والتصدير ${e} kWh، والاستهلاك الذاتي ${s} kWh (محاكاة بطارية 10 kWh).`,
+  tipBattery:(soc)=>`تنتهي البطارية عند ${soc}٪ — خفّف أحمال المساء ليمتد الاحتياطي إلى الليل.`,
+  tableTitle:"جدول التنبؤ بالساعة",
+  colHour:"الساعة", colForecast:"التنبؤ (kW)", colBand:"نطاق 80٪ (kW)", colClear:"سماء صافية (kW)", colCloud:"تنبؤ الغيوم",
+  footer:"بنى بواسطة Ahmad Faraz Khan، إسلام آباد · نماذج Python stdlib خالصة · القياسات على شريحة زمنية مستقبلية محجوزة." },
+zh: { dir:"ltr",
+  subtitle:"面向巴基斯坦屋顶光伏家庭的机器学习发电预测，带不确定性区间——提前知道明天的阳光，再安排洗衣、水泵和电池。",
+  synthetic:"合成演示数据——非真实家庭数据",
+  language:"语言",
+  kpiEnergy:"明日预测发电量", kpiPeak:"峰值功率", kpiWindow:"大负荷最佳时段",
+  kpiMae:"测试 MAE（留出未来数据）", kpiCoverage:"80% 区间覆盖率（白天）",
+  chartTitle:"明日逐小时预测", chartNote:"橙色：预测。蓝色虚线：无云时的晴空上限。浅色带：80% 预测区间——诚实的范围，而非单一猜测。",
+  legendForecast:"预测", legendClear:"晴空上限", legendBand:"80% 预测区间",
+  adviceTitle:"明天该怎么做",
+  tipEnergy:(kwh,kw,t)=>`预计发电 ${kwh} kWh，峰值 ${kw} kW，约在 ${t}。`,
+  tipWindow:(w,kw)=>`在 ${w} 之间运行大负荷（洗衣机、水泵、熨斗、空调、热水器）——该时段平均太阳能约 ${kw} kW。`,
+  tipGrid:(i,e,s)=>`预计从电网购电 ${i} kWh，售电 ${e} kWh，自发自用 ${s} kWh（10 kWh 电池模拟）。`,
+  tipBattery:(soc)=>`电池日终电量 ${soc}%——晚间轻载，让备用电源撑过夜晚。`,
+  tableTitle:"逐小时预测表",
+  colHour:"小时", colForecast:"预测 (kW)", colBand:"80% 区间 (kW)", colClear:"晴空 (kW)", colCloud:"云量预测",
+  footer:"作者 Ahmad Faraz Khan，伊斯兰堡 · 纯 Python 标准库模型 · 指标在留出的未来时间段上测得。" }
+};
+function fmtHour(h){ const s=h<12?"AM":"PM"; return (h%12||12)+":00 "+s; }
+function render(lang){
+  const t=I18N[lang]||I18N.en;
+  document.documentElement.lang=lang;
+  document.documentElement.dir=t.dir;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent=t[el.dataset.i18n]; });
+  const a=DATA.advice, e=DATA.ensemble;
+  const cards=[
+    [a.total_forecast_kwh+" kWh", t.kpiEnergy+" ("+DATA.tomorrow_date+")"],
+    [a.peak_kw+" kW", t.kpiPeak+" · "+fmtHour(a.peak_hour)],
+    [a.heavy_load_window.label, t.kpiWindow],
+    [e.mae_kw+" kW", t.kpiMae],
+    [(DATA.band_80pct_coverage_daytime*100).toFixed(1)+"%", t.kpiCoverage]
+  ];
+  document.getElementById("cards").innerHTML=cards.map(c=>
+    `<div class="card"><div class="v">${c[0]}</div><div class="k">${c[1]}</div></div>`).join("");
+  const tips=[
+    t.tipEnergy(a.total_forecast_kwh, a.peak_kw, fmtHour(a.peak_hour)),
+    t.tipWindow(a.heavy_load_window.label, a.heavy_load_window.avg_kw),
+    t.tipGrid(a.battery.grid_import_kwh, a.battery.grid_export_kwh, a.battery.solar_self_consumed_kwh),
+    t.tipBattery(a.battery.end_soc_pct)
+  ];
+  document.getElementById("tips").innerHTML=tips.map(x=>`<li>${x}</li>`).join("");
+  let rows=`<tr><th>${t.colHour}</th><th>${t.colForecast}</th><th>${t.colBand}</th><th>${t.colClear}</th><th>${t.colCloud}</th></tr>`;
+  for(const r of DATA.tomorrow){
+    rows+=`<tr><td>${fmtHour(r.hour)}</td><td>${r.forecast_kw.toFixed(2)}</td>`+
+          `<td>${r.lower_kw.toFixed(2)} – ${r.upper_kw.toFixed(2)}</td>`+
+          `<td>${r.clear_sky_kw.toFixed(2)}</td><td>${Math.round(r.cloud_forecast*100)}%</td></tr>`;
+  }
+  document.getElementById("hourly").innerHTML=rows;
+  drawChart();
+}
+function drawChart(){
+  const c=document.getElementById("chart"), ctx=c.getContext("2d");
+  const W=c.width,H=c.height,L=56,R=16,T=18,B=38;
+  const rows=DATA.tomorrow;
+  const ymax=Math.max(...rows.map(r=>r.upper_kw),...rows.map(r=>r.clear_sky_kw))*1.12;
+  const x=h=>L+(W-L-R)*h/23, y=v=>T+(H-T-B)*(1-v/ymax);
+  ctx.clearRect(0,0,W,H);
+  ctx.font="13px sans-serif";
+  for(let f=0;f<=1.001;f+=0.25){
+    const v=ymax*f; ctx.strokeStyle="#fde68a"; ctx.beginPath();
+    ctx.moveTo(L,y(v)); ctx.lineTo(W-R,y(v)); ctx.stroke();
+    ctx.fillStyle="#92400e"; ctx.textAlign="right"; ctx.fillText(v.toFixed(1),L-8,y(v)+4);
+  }
+  ctx.textAlign="center"; ctx.fillStyle="#6b7280";
+  for(let h=0;h<24;h+=3) ctx.fillText(fmtHour(h),x(h),H-14);
+  // 80% band
+  ctx.beginPath();
+  rows.forEach((r,i)=> i?ctx.lineTo(x(r.hour),y(r.upper_kw)):ctx.moveTo(x(r.hour),y(r.upper_kw)));
+  [...rows].reverse().forEach(r=>ctx.lineTo(x(r.hour),y(r.lower_kw)));
+  ctx.closePath(); ctx.fillStyle="rgba(252,211,77,.45)"; ctx.fill();
+  // clear-sky dashed
+  ctx.beginPath(); ctx.setLineDash([6,5]); ctx.strokeStyle="#0ea5e9"; ctx.lineWidth=2;
+  rows.forEach((r,i)=> i?ctx.lineTo(x(r.hour),y(r.clear_sky_kw)):ctx.moveTo(x(r.hour),y(r.clear_sky_kw)));
+  ctx.stroke(); ctx.setLineDash([]);
+  // forecast
+  ctx.beginPath(); ctx.strokeStyle="#f59e0b"; ctx.lineWidth=3;
+  rows.forEach((r,i)=> i?ctx.lineTo(x(r.hour),y(r.forecast_kw)):ctx.moveTo(x(r.hour),y(r.forecast_kw)));
+  ctx.stroke();
+  ctx.fillStyle="#b45309";
+  rows.forEach(r=>{ ctx.beginPath(); ctx.arc(x(r.hour),y(r.forecast_kw),3.2,0,7); ctx.fill(); });
+}
+const select=document.getElementById("lang");
+const saved=localStorage.getItem("solarcast-lang");
+select.value=I18N[saved]?saved:"en";
+render(select.value);
+select.addEventListener("change",()=>{
+  localStorage.setItem("solarcast-lang",select.value);
+  render(select.value);
+});
+</script>
+</body>
+</html>
