@@ -1,0 +1,330 @@
+{
+  "synthetic_data": true,
+  "seed": 42,
+  "days": 730,
+  "latitude_deg": 33.72,
+  "capacity_kw": 5.0,
+  "split": {
+    "train_hours": 12247,
+    "calibration_hours": 2624,
+    "test_hours": 2625,
+    "test_start_date": "2026-11-11",
+    "test_end_date": "2027-02-28"
+  },
+  "ensemble": {
+    "mae_kw": 0.0257,
+    "rmse_kw": 0.0576,
+    "mape_pct_daytime": 5.34,
+    "r2": 0.9941
+  },
+  "ridge_only": {
+    "mae_kw": 0.0257,
+    "rmse_kw": 0.0576,
+    "mape_pct_daytime": 5.36,
+    "r2": 0.9941
+  },
+  "boosting_only": {
+    "mae_kw": 0.0386,
+    "rmse_kw": 0.0824,
+    "mape_pct_daytime": 8.2,
+    "r2": 0.9879
+  },
+  "persistence_baseline": {
+    "mae_kw": 0.0668,
+    "rmse_kw": 0.158,
+    "mape_pct_daytime": 13.78,
+    "r2": 0.9557
+  },
+  "clear_sky_baseline": {
+    "mae_kw": 0.0653,
+    "rmse_kw": 0.1365,
+    "mape_pct_daytime": 13.14,
+    "r2": 0.9669
+  },
+  "clear_sky_scale_factor": 0.8123,
+  "ensemble_ridge_weight": 0.95,
+  "skill_vs_persistence": 0.6352,
+  "skill_vs_clear_sky": 0.5777,
+  "band_80pct_coverage_daytime": 0.8051,
+  "band_80pct_coverage_all_hours": 0.9185,
+  "band_80pct_mean_width_kw": 0.1248,
+  "feature_importances": {
+    "clear_sky_kw": 0.4713,
+    "clear_sky_kw_sq": 0.3607,
+    "lag24_kw": 0.1318,
+    "clear_x_cloud2": 0.0158,
+    "cos_hour": 0.0104,
+    "humidity_pct": 0.0063,
+    "clear_x_cloud": 0.0017,
+    "cloud_forecast": 0.0013,
+    "clear_x_temp": 0.0005,
+    "sin_doy": 0.0003,
+    "temp_forecast_c": 0.0,
+    "sin_hour": 0.0,
+    "cos_doy": 0.0,
+    "dust_index": 0.0
+  },
+  "ridge_coefficients": {
+    "clear_sky_kw": 1.2859,
+    "clear_x_cloud": -0.238,
+    "clear_x_cloud2": -0.0413,
+    "cloud_forecast": 0.0589,
+    "temp_forecast_c": 0.0489,
+    "humidity_pct": -0.0722,
+    "sin_hour": 0.0236,
+    "cos_hour": 0.0274,
+    "sin_doy": 0.0132,
+    "cos_doy": 0.0535,
+    "lag24_kw": 0.0557,
+    "clear_x_temp": -0.134,
+    "dust_index": -0.0324,
+    "clear_sky_kw_sq": 0.0212
+  },
+  "tomorrow_date": "2027-03-01",
+  "tomorrow": [
+    {
+      "hour": 0,
+      "forecast_kw": 0.0,
+      "lower_kw": 0.0,
+      "upper_kw": 0.0,
+      "clear_sky_kw": 0.0,
+      "cloud_forecast": 0.0
+    },
+    {
+      "hour": 1,
+      "forecast_kw": 0.0,
+      "lower_kw": 0.0,
+      "upper_kw": 0.0,
+      "clear_sky_kw": 0.0,
+      "cloud_forecast": 0.1225
+    },
+    {
+      "hour": 2,
+      "forecast_kw": 0.0,
+      "lower_kw": 0.0,
+      "upper_kw": 0.0,
+      "clear_sky_kw": 0.0,
+      "cloud_forecast": 0.1099
+    },
+    {
+      "hour": 3,
+      "forecast_kw": 0.0,
+      "lower_kw": 0.0,
+      "upper_kw": 0.0,
+      "clear_sky_kw": 0.0,
+      "cloud_forecast": 0.0
+    },
+    {
+      "hour": 4,
+      "forecast_kw": 0.0,
+      "lower_kw": 0.0,
+      "upper_kw": 0.0,
+      "clear_sky_kw": 0.0,
+      "cloud_forecast": 0.4535
+    },
+    {
+      "hour": 5,
+      "forecast_kw": 0.0,
+      "lower_kw": 0.0,
+      "upper_kw": 0.0,
+      "clear_sky_kw": 0.0,
+      "cloud_forecast": 0.4616
+    },
+    {
+      "hour": 6,
+      "forecast_kw": 0.0,
+      "lower_kw": 0.0,
+      "upper_kw": 0.0,
+      "clear_sky_kw": 0.0,
+      "cloud_forecast": 0.5457
+    },
+    {
+      "hour": 7,
+      "forecast_kw": 0.233,
+      "lower_kw": 0.174,
+      "upper_kw": 0.251,
+      "clear_sky_kw": 0.2404,
+      "cloud_forecast": 0.5276
+    },
+    {
+      "hour": 8,
+      "forecast_kw": 0.752,
+      "lower_kw": 0.57,
+      "upper_kw": 0.805,
+      "clear_sky_kw": 1.0444,
+      "cloud_forecast": 0.4958
+    },
+    {
+      "hour": 9,
+      "forecast_kw": 1.454,
+      "lower_kw": 1.147,
+      "upper_kw": 1.544,
+      "clear_sky_kw": 1.8704,
+      "cloud_forecast": 0.3734
+    },
+    {
+      "hour": 10,
+      "forecast_kw": 1.802,
+      "lower_kw": 1.4,
+      "upper_kw": 1.92,
+      "clear_sky_kw": 2.4934,
+      "cloud_forecast": 0.4865
+    },
+    {
+      "hour": 11,
+      "forecast_kw": 2.141,
+      "lower_kw": 1.681,
+      "upper_kw": 2.275,
+      "clear_sky_kw": 2.8695,
+      "cloud_forecast": 0.4699
+    },
+    {
+      "hour": 12,
+      "forecast_kw": 2.365,
+      "lower_kw": 1.888,
+      "upper_kw": 2.505,
+      "clear_sky_kw": 2.9851,
+      "cloud_forecast": 0.3563
+    },
+    {
+      "hour": 13,
+      "forecast_kw": 2.355,
+      "lower_kw": 1.898,
+      "upper_kw": 2.489,
+      "clear_sky_kw": 2.8548,
+      "cloud_forecast": 0.3243
+    },
+    {
+      "hour": 14,
+      "forecast_kw": 1.994,
+      "lower_kw": 1.597,
+      "upper_kw": 2.11,
+      "clear_sky_kw": 2.4584,
+      "cloud_forecast": 0.3558
+    },
+    {
+      "hour": 15,
+      "forecast_kw": 1.534,
+      "lower_kw": 1.233,
+      "upper_kw": 1.622,
+      "clear_sky_kw": 1.8251,
+      "cloud_forecast": 0.2789
+    },
+    {
+      "hour": 16,
+      "forecast_kw": 0.792,
+      "lower_kw": 0.611,
+      "upper_kw": 0.845,
+      "clear_sky_kw": 1.0411,
+      "cloud_forecast": 0.4545
+    },
+    {
+      "hour": 17,
+      "forecast_kw": 0.152,
+      "lower_kw": 0.092,
+      "upper_kw": 0.169,
+      "clear_sky_kw": 0.2404,
+      "cloud_forecast": 0.321
+    },
+    {
+      "hour": 18,
+      "forecast_kw": 0.0,
+      "lower_kw": 0.0,
+      "upper_kw": 0.0,
+      "clear_sky_kw": 0.0,
+      "cloud_forecast": 0.3256
+    },
+    {
+      "hour": 19,
+      "forecast_kw": 0.0,
+      "lower_kw": 0.0,
+      "upper_kw": 0.0,
+      "clear_sky_kw": 0.0,
+      "cloud_forecast": 0.4363
+    },
+    {
+      "hour": 20,
+      "forecast_kw": 0.0,
+      "lower_kw": 0.0,
+      "upper_kw": 0.0,
+      "clear_sky_kw": 0.0,
+      "cloud_forecast": 0.1584
+    },
+    {
+      "hour": 21,
+      "forecast_kw": 0.0,
+      "lower_kw": 0.0,
+      "upper_kw": 0.0,
+      "clear_sky_kw": 0.0,
+      "cloud_forecast": 0.372
+    },
+    {
+      "hour": 22,
+      "forecast_kw": 0.0,
+      "lower_kw": 0.0,
+      "upper_kw": 0.0,
+      "clear_sky_kw": 0.0,
+      "cloud_forecast": 0.395
+    },
+    {
+      "hour": 23,
+      "forecast_kw": 0.0,
+      "lower_kw": 0.0,
+      "upper_kw": 0.0,
+      "clear_sky_kw": 0.0,
+      "cloud_forecast": 0.4441
+    }
+  ],
+  "advice": {
+    "total_forecast_kwh": 15.57,
+    "peak_hour": 12,
+    "peak_kw": 2.37,
+    "heavy_load_window": {
+      "start_hour": 11,
+      "end_hour": 14,
+      "label": "11:00 AM - 2:00 PM",
+      "forecast_energy_kwh": 6.86,
+      "avg_kw": 2.29
+    },
+    "battery": {
+      "soc_pct_by_hour": [
+        36.2,
+        32.7,
+        29.5,
+        26.2,
+        22.7,
+        17.8,
+        9.1,
+        0.0,
+        0.0,
+        6.9,
+        17.5,
+        30.3,
+        41.1,
+        50.3,
+        58.5,
+        65.3,
+        65.7,
+        57.5,
+        42.3,
+        22.7,
+        2.1,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "grid_import_kwh": 3.28,
+      "grid_export_kwh": 0.0,
+      "solar_self_consumed_kwh": 15.57,
+      "battery_full_at": null,
+      "end_soc_pct": 0.0
+    },
+    "tips": [
+      "Expected generation tomorrow: 15.6 kWh, peaking at 2.37 kW around 12:00 PM.",
+      "Run heavy loads between 11:00 AM - 2:00 PM (~2.29 kW average solar in that window).",
+      "Comfortably solar-powered in that window: washing machine, water pump / motor, iron, 1.5-ton AC (inverter, eco), electric geyser.",
+      "Battery ends the day at 0% -- keep evening loads light to stretch backup into the night.",
+      "Estimated grid import: 3.3 kWh; export: 0.0 kWh; solar self-consumed: 15.6 kWh."
+    ]
+  }
+}
