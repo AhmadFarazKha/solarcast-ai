@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solarcast-ai"
+version = "1.0.0"
+description = "ML solar-generation forecasting with uncertainty bands for rooftop solar in Pakistan (pure Python stdlib, synthetic seeded data)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ahmad Faraz Khan" }]
+dependencies = []
+
+[project.optional-dependencies]
+charts = ["matplotlib"]
+
+[tool.setuptools]
+packages = ["solarcast"]

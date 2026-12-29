@@ -1,0 +1,3 @@
+# SolarCast AI core: no dependencies (pure Python 3.10+ standard library).
+# Optional, only for PNG charts (SVG fallback is built in):
+# matplotlib
